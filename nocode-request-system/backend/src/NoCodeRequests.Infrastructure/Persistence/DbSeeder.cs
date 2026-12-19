@@ -75,11 +75,11 @@ public static class DbSeeder
             DataJson = """{"employeeName":"Ayşe Yılmaz","equipmentType":"Kulaklık","neededDate":"2026-12-28","amount":3500,"description":"Toplantılar için gürültü engelleyici kulaklık"}"""
         };
 
-        var pendingSubmission = new FormSubmission
+        var PendingApprovalSubmission = new FormSubmission
         {
             FormDefinitionId = equipmentForm.Id,
             SubmittedByUserId = employee.Id,
-            Status = SubmissionStatus.Pending,
+            Status = SubmissionStatus.PendingApproval,
             CreatedAt = now.AddDays(-1),
             UpdatedAt = now.AddDays(-1),
             SubmittedAt = now.AddDays(-1),
@@ -97,7 +97,7 @@ public static class DbSeeder
             DataJson = """{"employeeName":"Ayşe Yılmaz","equipmentType":"Monitör","neededDate":"2026-12-25","amount":12500,"description":"27 inç 4K harici monitör"}"""
         };
 
-        db.FormSubmissions.AddRange(draftSubmission, pendingSubmission, approvedSubmission);
+        db.FormSubmissions.AddRange(draftSubmission, PendingApprovalSubmission, approvedSubmission);
 
         db.SubmissionHistories.AddRange(
             new SubmissionHistory
@@ -112,11 +112,11 @@ public static class DbSeeder
             },
             new SubmissionHistory
             {
-                FormSubmissionId = pendingSubmission.Id,
+                FormSubmissionId = PendingApprovalSubmission.Id,
                 ActorUserId = employee.Id,
                 Action = WorkflowAction.Submitted,
                 FromStatus = SubmissionStatus.Draft,
-                ToStatus = SubmissionStatus.Pending,
+                ToStatus = SubmissionStatus.PendingApproval,
                 Comment = "Onaya gönderildi",
                 CreatedAt = now.AddDays(-1)
             },
@@ -126,7 +126,7 @@ public static class DbSeeder
                 ActorUserId = employee.Id,
                 Action = WorkflowAction.Submitted,
                 FromStatus = SubmissionStatus.Draft,
-                ToStatus = SubmissionStatus.Pending,
+                ToStatus = SubmissionStatus.PendingApproval,
                 Comment = "Onaya gönderildi",
                 CreatedAt = now.AddDays(-3)
             },
@@ -135,7 +135,7 @@ public static class DbSeeder
                 FormSubmissionId = approvedSubmission.Id,
                 ActorUserId = manager.Id,
                 Action = WorkflowAction.Approved,
-                FromStatus = SubmissionStatus.Pending,
+                FromStatus = SubmissionStatus.PendingApproval,
                 ToStatus = SubmissionStatus.Approved,
                 Comment = "Bütçeye uygun, onaylandı.",
                 CreatedAt = now.AddDays(-2)
