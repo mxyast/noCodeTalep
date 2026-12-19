@@ -1,0 +1,11 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/NoCodeRequests.Api/NoCodeRequests.Api.csproj" />
+    <Project Path="src/NoCodeRequests.Application/NoCodeRequests.Application.csproj" />
+    <Project Path="src/NoCodeRequests.Domain/NoCodeRequests.Domain.csproj" />
+    <Project Path="src/NoCodeRequests.Infrastructure/NoCodeRequests.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/NoCodeRequests.Tests/NoCodeRequests.Tests.csproj" />
+  </Folder>
+</Solution>

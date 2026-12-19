@@ -1,0 +1,6 @@
+@NoCodeRequests.Api_HostAddress = http://localhost:5033
+
+GET {{NoCodeRequests.Api_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
