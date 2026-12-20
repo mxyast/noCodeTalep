@@ -21,6 +21,7 @@ public static class DependencyInjection
         services.AddSingleton<IPasswordHasher, BcryptPasswordHasher>();
         services.AddSingleton<IJwtTokenGenerator, JwtTokenGenerator>();
         services.AddScoped<IFormDefinitionRepository, FormDefinitionRepository>();
+        services.AddScoped<IFormSubmissionRepository, FormSubmissionRepository>();
         return services;
     }
 }

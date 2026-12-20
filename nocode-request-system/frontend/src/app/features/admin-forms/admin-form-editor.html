@@ -1,0 +1,94 @@
+<div class="page">
+  <div class="page-header">
+    <h2>{{ isEditMode() ? 'Formu Düzenle' : 'Yeni Form Oluştur' }}</h2>
+    <a routerLink="/admin/forms" class="btn-secondary">← Listeye Dön</a>
+  </div>
+
+  @if (loading()) {
+    <p>Yükleniyor...</p>
+  } @else {
+    <form [formGroup]="form" (ngSubmit)="onSubmit()" class="card">
+      <div class="form-row">
+        <label>Form Adı *</label>
+        <input type="text" formControlName="name" placeholder="Örn: Ekipman Talebi" />
+      </div>
+
+      <div class="form-row">
+        <label>Açıklama</label>
+        <textarea rows="2" formControlName="description" placeholder="Bu formun kullanım amacı..."></textarea>
+      </div>
+
+      <div class="form-row checkbox-row">
+        <label>
+          <input type="checkbox" formControlName="isActive" />
+          Form aktif (Çalışanlar yeni talep oluşturabilir)
+        </label>
+      </div>
+
+      <hr />
+
+      <div class="fields-header">
+        <h3>Form Alanları</h3>
+        <button type="button" class="btn-secondary" (click)="addField()">+ Alan Ekle</button>
+      </div>
+
+      <div formArrayName="fields" class="fields-list">
+        @for (fieldCtrl of fieldsArray.controls; track fieldCtrl; let i = $index) {
+          <div [formGroupName]="i" class="field-card">
+            <div class="field-grid">
+              <div>
+                <label>Alan Etiketi (Label) *</label>
+                <input type="text" formControlName="label" placeholder="Örn: Ekipman Türü" />
+              </div>
+
+              <div>
+                <label>Alan Anahtarı (Key) *</label>
+                <input type="text" formControlName="key" placeholder="Örn: equipmentType" />
+              </div>
+
+              <div>
+                <label>Alan Tipi *</label>
+                <select formControlName="type">
+                  <option value="text">Metin (text)</option>
+                  <option value="number">Sayı (number)</option>
+                  <option value="date">Tarih (date)</option>
+                  <option value="select">Seçim (select)</option>
+                </select>
+              </div>
+
+              <div class="checkbox-cell">
+                <label>
+                  <input type="checkbox" formControlName="required" />
+                  Zorunlu Alan
+                </label>
+              </div>
+            </div>
+
+            @if (fieldCtrl.controls.type.value === 'select') {
+              <div class="options-row">
+                <label>Seçenekler (virgülle ayırın) *</label>
+                <input type="text" formControlName="optionsText" placeholder="Örn: Laptop, Monitör, Kulaklık" />
+              </div>
+            }
+
+            <div class="field-actions">
+              <button type="button" (click)="moveField(i, -1)" [disabled]="i === 0">↑ Yukarı</button>
+              <button type="button" (click)="moveField(i, 1)" [disabled]="i === fieldsArray.length - 1">↓ Aşağı</button>
+              <button type="button" class="btn-danger" (click)="removeField(i)" [disabled]="fieldsArray.length === 1">Sil</button>
+            </div>
+          </div>
+        }
+      </div>
+
+      @if (errorMessage(); as err) {
+        <div class="alert">{{ err }}</div>
+      }
+
+      <div class="submit-row">
+        <button type="submit" class="btn-primary" [disabled]="saving()">
+          {{ saving() ? 'Kaydediliyor...' : 'Formu Kaydet' }}
+        </button>
+      </div>
+    </form>
+  }
+</div>

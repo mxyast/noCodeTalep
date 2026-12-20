@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
+using NoCodeRequests.Application.Exceptions;
 
 namespace NoCodeRequests.Api.Middleware;
 
@@ -15,6 +16,7 @@ public class GlobalExceptionHandler(ILogger<GlobalExceptionHandler> logger) : IE
         var (statusCode, title) = exception switch
         {
             UnauthorizedAccessException => (StatusCodes.Status401Unauthorized, "Yetkisiz erişim"),
+            ForbiddenAccessException => (StatusCodes.Status403Forbidden, "Yetkisiz işlem"),
             KeyNotFoundException => (StatusCodes.Status404NotFound, "Kayıt bulunamadı"),
             ArgumentException => (StatusCodes.Status400BadRequest, "Geçersiz istek"),
             InvalidOperationException => (StatusCodes.Status409Conflict, "İş kuralı hatası"),

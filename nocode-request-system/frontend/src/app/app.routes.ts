@@ -19,6 +19,16 @@ export const routes: Routes = [
     canActivate: [authGuard, roleGuard(['Admin'])],
     loadComponent: () => import('./features/admin-forms/admin-forms-list').then((m) => m.AdminFormsList)
   },
+  {
+    path: 'admin/forms/new',
+    canActivate: [authGuard, roleGuard(['Admin'])],
+    loadComponent: () => import('./features/admin-forms/admin-form-editor').then((m) => m.AdminFormEditor)
+  },
+  {
+    path: 'admin/forms/:id/edit',
+    canActivate: [authGuard, roleGuard(['Admin'])],
+    loadComponent: () => import('./features/admin-forms/admin-form-editor').then((m) => m.AdminFormEditor)
+  },
   { path: '', redirectTo: 'requests', pathMatch: 'full' },
   { path: '**', redirectTo: 'requests' }
 ];

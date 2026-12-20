@@ -1,0 +1,50 @@
+<div class="page">
+  <div class="page-header">
+    <div>
+      <h2>Form Yönetimi</h2>
+      <p class="subtitle">Kod yazmadan yeni talep formları ve dinamik alanlar tanımlayın.</p>
+    </div>
+    <a routerLink="/admin/forms/new" class="btn-primary">+ Yeni Form Oluştur</a>
+  </div>
+
+  @if (loading()) {
+    <p>Yükleniyor...</p>
+  } @else if (errorMessage(); as err) {
+    <div class="alert">{{ err }}</div>
+  } @else {
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Form Adı</th>
+          <th>Açıklama</th>
+          <th>Alan Sayısı</th>
+          <th>Durum</th>
+          <th>Güncellenme</th>
+          <th>İşlem</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (form of forms(); track form.id) {
+          <tr>
+            <td><strong>{{ form.name }}</strong></td>
+            <td>{{ form.description || '-' }}</td>
+            <td>{{ form.fieldCount }} alan</td>
+            <td>
+              <span class="badge" [class.active]="form.isActive" [class.inactive]="!form.isActive">
+                {{ form.isActive ? 'Aktif' : 'Pasif' }}
+              </span>
+            </td>
+            <td>{{ form.updatedAt | date:'dd.MM.yyyy HH:mm' }}</td>
+            <td>
+              <a [routerLink]="['/admin/forms', form.id, 'edit']" class="btn-secondary">Düzenle</a>
+            </td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="6" class="empty">Henüz tanımlı form yok.</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  }
+</div>

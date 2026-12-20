@@ -10,6 +10,8 @@ public static class DependencyInjection
     {
         services.AddScoped<IAuthService, AuthService>();
         services.AddScoped<IFormDefinitionService, FormDefinitionService>();
+        services.AddScoped<IDynamicFormValidator, DynamicFormValidator>();
+    services.AddScoped<ISubmissionService, SubmissionService>();
         return services;
     }
 }
