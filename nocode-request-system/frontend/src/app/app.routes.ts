@@ -1,3 +1,24 @@
 import { Routes } from '@angular/router';
+import { authGuard, guestGuard } from './core/guards/auth.guard';
+import { roleGuard } from './core/guards/role.guard';
 
-export const routes: Routes = [];
+
+export const routes: Routes = [
+  {
+    path: 'login',
+    canActivate: [guestGuard],
+    loadComponent: () => import('./features/login/login').then((m) => m.Login)
+  },
+  {
+    path: 'requests',
+    canActivate: [authGuard],
+    loadComponent: () => import('./features/requests/requests-list').then((m) => m.RequestsList)
+  },
+  {
+    path: 'admin/forms',
+    canActivate: [authGuard, roleGuard(['Admin'])],
+    loadComponent: () => import('./features/admin-forms/admin-forms-list').then((m) => m.AdminFormsList)
+  },
+  { path: '', redirectTo: 'requests', pathMatch: 'full' },
+  { path: '**', redirectTo: 'requests' }
+];
