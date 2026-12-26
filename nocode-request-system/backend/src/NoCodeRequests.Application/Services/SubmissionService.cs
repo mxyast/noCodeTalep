@@ -207,4 +207,122 @@ public class SubmissionService(
             s.SubmittedAt,
             histories);
     }
+        public async Task<List<SubmissionListItemResponse>> GetListAsync(
+        SubmissionFilterQuery filter,
+        Guid currentUserId,
+        string currentUserRole,
+        CancellationToken ct = default)
+    {
+        SubmissionStatus? parsedStatus = null;
+        if (!string.IsNullOrWhiteSpace(filter.Status))
+        {
+            if (!Enum.TryParse<SubmissionStatus>(filter.Status.Trim(), ignoreCase: true, out var statusValue))
+                throw new ArgumentException($"Geçersiz durum filtresi: '{filter.Status}'.");
+
+            parsedStatus = statusValue;
+        }
+
+        // Rol bazlı görünürlük kuralları
+        Guid? ownerFilter = currentUserRole == nameof(UserRole.Employee) ? currentUserId : null;
+        bool excludeDrafts = currentUserRole == nameof(UserRole.Manager);
+
+        var items = await submissionRepository.GetFilteredAsync(
+            ownerFilter,
+            excludeDrafts,
+            filter.FormDefinitionId,
+            parsedStatus,
+            ct);
+
+        // Arama: Form adı, talep eden kişi ve dinamik JSON veri içinde arama
+        if (!string.IsNullOrWhiteSpace(filter.Search))
+        {
+            var term = filter.Search.Trim();
+            items = items.Where(s =>
+                s.FormDefinition.Name.Contains(term, StringComparison.OrdinalIgnoreCase) ||
+                s.SubmittedByUser.FullName.Contains(term, StringComparison.OrdinalIgnoreCase) ||
+                s.DataJson.Contains(term, StringComparison.OrdinalIgnoreCase)
+            ).ToList();
+        }
+
+        return items.Select(s => new SubmissionListItemResponse(
+            s.Id,
+            s.FormDefinitionId,
+            s.FormDefinition.Name,
+            s.SubmittedByUserId,
+            s.SubmittedByUser.FullName,
+            s.Status.ToString(),
+            s.CreatedAt,
+            s.UpdatedAt,
+            s.SubmittedAt
+        )).ToList();
+    }
+
+    public async Task<SubmissionDetailResponse> ApproveAsync(
+        Guid id,
+        ApprovalDecisionRequest request,
+        Guid managerUserId,
+        CancellationToken ct = default)
+    {
+        var submission = await submissionRepository.GetByIdWithDetailsAsync(id, ct)
+            ?? throw new KeyNotFoundException("Talep bulunamadı.");
+
+        var nextStatus = SubmissionWorkflow.Transition(submission.Status, WorkflowAction.Approved);
+        var previousStatus = submission.Status;
+        var now = DateTime.UtcNow;
+
+        submission.Status = nextStatus;
+        submission.UpdatedAt = now;
+
+        await submissionRepository.AddHistoryAsync(new SubmissionHistory
+        {
+            FormSubmissionId = submission.Id,
+            ActorUserId = managerUserId,
+            Action = WorkflowAction.Approved,
+            FromStatus = previousStatus,
+            ToStatus = nextStatus,
+            Comment = string.IsNullOrWhiteSpace(request.Comment) ? "Onaylandı." : request.Comment.Trim(),
+            CreatedAt = now
+        }, ct);
+
+        await submissionRepository.SaveChangesAsync(ct);
+
+        var updated = await submissionRepository.GetByIdWithDetailsAsync(submission.Id, ct)!;
+        return ToDetailResponse(updated!);
+    }
+
+    public async Task<SubmissionDetailResponse> RejectAsync(
+        Guid id,
+        ApprovalDecisionRequest request,
+        Guid managerUserId,
+        CancellationToken ct = default)
+    {
+        if (string.IsNullOrWhiteSpace(request.Comment))
+            throw new ArgumentException("Reddetme işlemi için red nedeni (açıklama) zorunludur.");
+
+        var submission = await submissionRepository.GetByIdWithDetailsAsync(id, ct)
+            ?? throw new KeyNotFoundException("Talep bulunamadı.");
+
+        var nextStatus = SubmissionWorkflow.Transition(submission.Status, WorkflowAction.Rejected);
+        var previousStatus = submission.Status;
+        var now = DateTime.UtcNow;
+
+        submission.Status = nextStatus;
+        submission.UpdatedAt = now;
+
+        await submissionRepository.AddHistoryAsync(new SubmissionHistory
+        {
+            FormSubmissionId = submission.Id,
+            ActorUserId = managerUserId,
+            Action = WorkflowAction.Rejected,
+            FromStatus = previousStatus,
+            ToStatus = nextStatus,
+            Comment = request.Comment.Trim(),
+            CreatedAt = now
+        }, ct);
+
+        await submissionRepository.SaveChangesAsync(ct);
+
+        var updated = await submissionRepository.GetByIdWithDetailsAsync(submission.Id, ct)!;
+        return ToDetailResponse(updated!);
+    }
 }

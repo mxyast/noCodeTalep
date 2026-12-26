@@ -58,4 +58,34 @@ public class SubmissionsController(ISubmissionService submissionService) : Contr
 
         return userId;
     }
+    [HttpGet]
+    public async Task<ActionResult<List<SubmissionListItemResponse>>> GetList(
+    [FromQuery] string? search,
+    [FromQuery] Guid? formId,
+    [FromQuery] string? status,
+    CancellationToken ct)
+    {
+        var userId = GetCurrentUserId();
+        var role = User.FindFirstValue(ClaimTypes.Role) ?? string.Empty;
+
+        var filter = new SubmissionFilterQuery(search, formId, status);
+        var items = await submissionService.GetListAsync(filter, userId, role, ct);
+        return Ok(items);
+    }
+
+    [Authorize(Roles = "Manager")]
+    [HttpPost("{id:guid}/approve")]
+    public async Task<ActionResult<SubmissionDetailResponse>> Approve(Guid id, [FromBody] ApprovalDecisionRequest? request, CancellationToken ct)
+    {
+        var approved = await submissionService.ApproveAsync(id,request ?? new ApprovalDecisionRequest(null),GetCurrentUserId(),ct);
+        return Ok(approved);
+    }
+
+    [Authorize(Roles = "Manager")]
+    [HttpPost("{id:guid}/reject")]
+    public async Task<ActionResult<SubmissionDetailResponse>> Reject(Guid id, [FromBody] ApprovalDecisionRequest request, CancellationToken ct)
+    {
+        var rejected = await submissionService.RejectAsync(id, request, GetCurrentUserId(), ct);
+        return Ok(rejected);
+    }
 }

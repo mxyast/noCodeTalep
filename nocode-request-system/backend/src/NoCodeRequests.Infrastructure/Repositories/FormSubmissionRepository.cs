@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using NoCodeRequests.Application.Interfaces;
 using NoCodeRequests.Domain.Entities;
+using NoCodeRequests.Domain.Enums;
 using NoCodeRequests.Infrastructure.Persistence;
 
 namespace NoCodeRequests.Infrastructure.Repositories;
@@ -23,4 +24,34 @@ public class FormSubmissionRepository(AppDbContext db) : IFormSubmissionReposito
 
     public Task SaveChangesAsync(CancellationToken ct = default) =>
         db.SaveChangesAsync(ct);
+
+        public Task<List<FormSubmission>> GetFilteredAsync(
+        Guid? submittedByUserId,
+        bool excludeDrafts,
+        Guid? formDefinitionId,
+        SubmissionStatus? status,
+        CancellationToken ct = default)
+    {
+        var query = db.FormSubmissions
+            .AsNoTracking()
+            .Include(s => s.FormDefinition)
+            .Include(s => s.SubmittedByUser)
+            .AsQueryable();
+
+        if (submittedByUserId.HasValue)
+            query = query.Where(s => s.SubmittedByUserId == submittedByUserId.Value);
+
+        if (excludeDrafts)
+            query = query.Where(s => s.Status != SubmissionStatus.Draft);
+
+        if (formDefinitionId.HasValue)
+            query = query.Where(s => s.FormDefinitionId == formDefinitionId.Value);
+
+        if (status.HasValue)
+            query = query.Where(s => s.Status == status.Value);
+
+        return query
+            .OrderByDescending(s => s.CreatedAt)
+            .ToListAsync(ct);
+    }
 }
