@@ -1,0 +1,44 @@
+<div class="page">
+  <div class="page-header">
+    <h2>{{ isEditMode() ? 'Taslağı Düzenle' : 'Yeni Talep Oluştur' }}</h2>
+    <a routerLink="/requests" class="btn-back">← Taleplere Dön</a>
+  </div>
+
+  <div class="card">
+    @if (!isEditMode()) {
+      <div class="form-selector">
+        <label for="formSelect">Talep Formu Seçin</label>
+        <select id="formSelect" [value]="selectedFormId()" (change)="onFormSelected($event)">
+          <option value="">-- Bir form seçiniz --</option>
+          @for (f of forms(); track f.id) {
+            <option [value]="f.id">{{ f.name }}</option>
+          }
+        </select>
+      </div>
+    } @else if (selectedFormName()) {
+      <h3 class="form-title">{{ selectedFormName() }}</h3>
+    }
+
+    @if (errorMessage(); as err) {
+      <div class="alert error">{{ err }}</div>
+    }
+
+    @if (successMessage(); as ok) {
+      <div class="alert success">{{ ok }}</div>
+    }
+
+    @if (loading()) {
+      <p>Yükleniyor...</p>
+    } @else if (fields().length > 0) {
+      <app-dynamic-form
+        [fields]="fields()"
+        [initialData]="initialData()"
+        [saving]="saving()"
+        (saveDraft)="handleSaveDraft($event)"
+        (submitForm)="handleSubmit($event)"
+      />
+    } @else if (!isEditMode()) {
+      <p class="hint">Form seçtiğinizde alanlar burada dinamik olarak üretilecektir.</p>
+    }
+  </div>
+</div>

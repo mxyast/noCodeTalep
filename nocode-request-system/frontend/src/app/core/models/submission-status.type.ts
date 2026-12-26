@@ -1,0 +1,1 @@
+export type SubmissionStatus = 'Draft' | 'PendingApproval' | 'Approved' | 'Rejected';
