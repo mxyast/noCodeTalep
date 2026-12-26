@@ -39,6 +39,26 @@ export const routes: Routes = [
     canActivate: [authGuard],
     loadComponent: () => import('./features/requests/request-editor').then((m) => m.RequestEditor)
   },
+    {
+    path: 'requests',
+    canActivate: [authGuard],
+    loadComponent: () => import('./features/requests/requests-list').then((m) => m.RequestsList)
+  },
+  {
+    path: 'requests/new',
+    canActivate: [authGuard],
+    loadComponent: () => import('./features/requests/request-editor').then((m) => m.RequestEditor)
+  },
+  {
+    path: 'requests/:id/edit',
+    canActivate: [authGuard],
+    loadComponent: () => import('./features/requests/request-editor').then((m) => m.RequestEditor)
+  },
+  {
+    path: 'requests/:id',
+    canActivate: [authGuard],
+    loadComponent: () => import('./features/requests/request-detail').then((m) => m.RequestDetail)
+  },
   { path: '', redirectTo: 'requests', pathMatch: 'full' },
   { path: '**', redirectTo: 'requests' }
 ];

@@ -1,0 +1,81 @@
+<div class="page">
+  <div class="page-header">
+    <div>
+      <h2>Talepler</h2>
+      <p class="subtitle">
+        @if (auth.isManager()) { Onay bekleyen ve sonuçlanan talepleri inceleyin. }
+        @else if (auth.isAdmin()) { Sistemdeki tüm talepleri görüntüleyin. }
+        @else { Kendi taleplerinizi oluşturun ve onay durumlarını takip edin. }
+      </p>
+    </div>
+    <a routerLink="/requests/new" class="btn-primary">+ Yeni Talep Oluştur</a>
+  </div>
+
+  <div class="filters">
+    <input
+      type="text"
+      [ngModel]="searchTerm"
+      (ngModelChange)="onSearchChange($event)"
+      placeholder="Form adı, çalışan veya form içeriğinde ara..."
+    />
+
+    <select [(ngModel)]="selectedFormId" (ngModelChange)="onFilterChange()">
+      <option value="">Tüm Formlar</option>
+      @for (f of forms(); track f.id) {
+        <option [value]="f.id">{{ f.name }}</option>
+      }
+    </select>
+
+    <select [(ngModel)]="selectedStatus" (ngModelChange)="onFilterChange()">
+      <option value="">Tüm Durumlar</option>
+      @if (!auth.isManager()) {
+        <option value="Draft">Taslak</option>
+      }
+      <option value="PendingApproval">Onay Bekliyor</option>
+      <option value="Approved">Onaylandı</option>
+      <option value="Rejected">Reddedildi</option>
+    </select>
+
+    <button type="button" class="btn-secondary" (click)="clearFilters()">Temizle</button>
+  </div>
+
+  @if (loading()) {
+    <p>Yükleniyor...</p>
+  } @else if (errorMessage(); as err) {
+    <div class="alert">{{ err }}</div>
+  } @else {
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Form</th>
+          <th>Talep Eden</th>
+          <th>Durum</th>
+          <th>Oluşturulma</th>
+          <th>Gönderim</th>
+          <th>İşlemler</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (item of submissions(); track item.id) {
+          <tr>
+            <td><strong>{{ item.formName }}</strong></td>
+            <td>{{ item.submittedByName }}</td>
+            <td><app-status-badge [status]="item.status" /></td>
+            <td>{{ item.createdAt | date:'dd.MM.yyyy HH:mm' }}</td>
+            <td>{{ item.submittedAt ? (item.submittedAt | date:'dd.MM.yyyy HH:mm') : '-' }}</td>
+            <td class="actions-cell">
+              <a [routerLink]="['/requests', item.id]" class="btn-secondary">Detay</a>
+              @if (canEditDraft(item)) {
+                <a [routerLink]="['/requests', item.id, 'edit']" class="btn-edit">Düzenle</a>
+              }
+            </td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="6" class="empty">Kriterlere uygun talep bulunamadı.</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  }
+</div>

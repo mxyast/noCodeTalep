@@ -1,0 +1,92 @@
+<div class="page">
+  <div class="page-header">
+    <h2>Talep Detayı</h2>
+    <div class="header-actions">
+      @if (canEditDraft()) {
+        <a [routerLink]="['/requests', submission()!.id, 'edit']" class="btn-primary">Taslağı Düzenle</a>
+      }
+      <a routerLink="/requests" class="btn-secondary">← Listeye Dön</a>
+    </div>
+  </div>
+
+  @if (loading()) {
+    <p>Yükleniyor...</p>
+  } @else if (errorMessage() && !submission()) {
+    <div class="alert error">{{ errorMessage() }}</div>
+  } @else if (submission(); as sub) {
+    @if (errorMessage(); as err) {
+      <div class="alert error">{{ err }}</div>
+    }
+    @if (actionMessage(); as ok) {
+      <div class="alert success">{{ ok }}</div>
+    }
+
+    <div class="card meta-card">
+      <div class="meta-top">
+        <h3>{{ sub.formName }}</h3>
+        <app-status-badge [status]="sub.status" />
+      </div>
+      <div class="meta-grid">
+        <div><span class="label">Talep Eden:</span> <strong>{{ sub.submittedByName }}</strong></div>
+        <div><span class="label">Oluşturulma:</span> {{ sub.createdAt | date:'dd.MM.yyyy HH:mm' }}</div>
+        <div><span class="label">Gönderim:</span> {{ sub.submittedAt ? (sub.submittedAt | date:'dd.MM.yyyy HH:mm') : '-' }}</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h4>Form Bilgileri</h4>
+      <div class="fields-grid">
+        @for (field of sortedFields(); track field.key) {
+          <div class="field-item">
+            <span class="field-label">{{ field.label }}</span>
+            <span class="field-value">{{ getFieldValue(field.key) }}</span>
+          </div>
+        }
+      </div>
+    </div>
+
+    @if (canManageApproval()) {
+      <div class="card approval-card">
+        <h4>Yönetici Kararı</h4>
+        <textarea
+          rows="3"
+          [(ngModel)]="decisionComment"
+          placeholder="Onay notu veya red nedeni yazınız (reddetme için zorunlu)..."
+        ></textarea>
+        <div class="approval-actions">
+          <button type="button" class="btn-reject" [disabled]="acting()" (click)="onReject()">
+            {{ acting() ? 'İşleniyor...' : 'Reddet' }}
+          </button>
+          <button type="button" class="btn-approve" [disabled]="acting()" (click)="onApprove()">
+            {{ acting() ? 'İşleniyor...' : 'Onayla' }}
+          </button>
+        </div>
+      </div>
+    }
+
+    <div class="card">
+      <h4>İşlem Geçmişi</h4>
+      <ul class="timeline">
+        @for (item of sub.histories; track item.id) {
+          <li>
+            <div class="timeline-header">
+              <strong>{{ getActionLabel(item.action) }}</strong>
+              <span class="actor">• {{ item.actorName }}</span>
+              <span class="time">{{ item.createdAt | date:'dd.MM.yyyy HH:mm' }}</span>
+            </div>
+            <div class="timeline-status">
+              @if (item.fromStatus) {
+                <app-status-badge [status]="item.fromStatus" />
+                <span>→</span>
+              }
+              <app-status-badge [status]="item.toStatus" />
+            </div>
+            @if (item.comment) {
+              <p class="comment">{{ item.comment }}</p>
+            }
+          </li>
+        }
+      </ul>
+    </div>
+  }
+</div>
