@@ -8,7 +8,7 @@
         <label for="email">E-posta</label>
         <input id="email" type="email" formControlName="email" placeholder="ornek@demo.com" />
         @if (form.controls.email.touched && form.controls.email.invalid) {
-          <small class="error">Geçerli bir e-posta giriniz.</small>
+        <small class="error">Geçerli bir e-posta giriniz.</small>
         }
       </div>
 
@@ -16,24 +16,17 @@
         <label for="password">Şifre</label>
         <input id="password" type="password" formControlName="password" placeholder="••••••••" />
         @if (form.controls.password.touched && form.controls.password.invalid) {
-          <small class="error">Şifre zorunludur.</small>
+        <small class="error">Şifre zorunludur.</small>
         }
       </div>
 
       @if (errorMessage(); as msg) {
-        <div class="alert">{{ msg }}</div>
+      <div class="alert">{{ msg }}</div>
       }
 
       <button type="submit" [disabled]="loading()">
         {{ loading() ? 'Giriş yapılıyor...' : 'Giriş Yap' }}
       </button>
     </form>
-
-    <div class="demo-info">
-      <strong>Demo Hesaplar:</strong>
-      <div>Admin: admin&#64;demo.com / Admin123!</div>
-      <div>Çalışan: calisan&#64;demo.com / Calisan123!</div>
-      <div>Yönetici: yonetici&#64;demo.com / Yonetici123!</div>
-    </div>
   </div>
 </div>
