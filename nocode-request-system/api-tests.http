@@ -1,0 +1,142 @@
+@baseUrl = http://localhost:5033
+
+### 1. Admin Giris
+# @name adminLogin
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "admin@demo.com",
+  "password": "Admin123!"
+}
+
+###
+@adminToken = {{adminLogin.response.body.token}}
+
+### 2. Admin Yeni Form Olustur (No-Code Testi)
+# @name createForm
+POST {{baseUrl}}/api/forms
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "name": "Eğitim Talebi",
+  "description": "Online veya yüz yüze eğitim bütçe talebi",
+  "isActive": true,
+  "fields": [
+    { "key": "courseName", "label": "Eğitim Adı", "type": "text", "required": true, "order": 1 },
+    { "key": "category", "label": "Kategori", "type": "select", "required": true, "options": ["Yazılım", "Bulut", "Liderlik"], "order": 2 },
+    { "key": "startDate", "label": "Başlangıç Tarihi", "type": "date", "required": true, "order": 3 },
+    { "key": "fee", "label": "Ücret (TL)", "type": "number", "required": true, "order": 4 }
+  ]
+}
+
+###
+@formId = {{createForm.response.body.id}}
+
+### 3. Calisan Giris
+# @name employeeLogin
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "calisan@demo.com",
+  "password": "Calisan123!"
+}
+
+###
+@employeeToken = {{employeeLogin.response.body.token}}
+
+### 4. Yetki Testi - Calisan Form Olusturamaz (Beklenen: 403)
+POST {{baseUrl}}/api/forms
+Authorization: Bearer {{employeeToken}}
+Content-Type: application/json
+
+{
+  "name": "Yetkisiz Form",
+  "isActive": true,
+  "fields": [{ "key": "a", "label": "A", "type": "text", "required": true, "order": 1 }]
+}
+
+### 5. Hatalı Veri ile Gonderim (Beklenen: 400)
+POST {{baseUrl}}/api/submissions
+Authorization: Bearer {{employeeToken}}
+Content-Type: application/json
+
+{
+  "formDefinitionId": "{{formId}}",
+  "saveAsDraft": false,
+  "data": { "courseName": "", "category": "Gecersiz", "startDate": "hatali", "fee": "abc" }
+}
+
+### 6. Calisan Taslak Olustur (Beklenen: 201)
+# @name createDraft
+POST {{baseUrl}}/api/submissions
+Authorization: Bearer {{employeeToken}}
+Content-Type: application/json
+
+{
+  "formDefinitionId": "{{formId}}",
+  "saveAsDraft": true,
+  "data": { "courseName": ".NET 10 İleri Mimari" }
+}
+
+###
+@submissionId = {{createDraft.response.body.id}}
+
+### 7. Taslagi Guncelle (Beklenen: 200)
+PUT {{baseUrl}}/api/submissions/{{submissionId}}
+Authorization: Bearer {{employeeToken}}
+Content-Type: application/json
+
+{
+  "data": {
+    "courseName": ".NET 10 İleri Mimari",
+    "category": "Yazılım",
+    "startDate": "2027-01-15",
+    "fee": 8500
+  }
+}
+
+### 8. Taslagi Onaya Gonder (Beklenen: 200 -> PendingApproval)
+POST {{baseUrl}}/api/submissions/{{submissionId}}/submit
+Authorization: Bearer {{employeeToken}}
+
+### 9. Yonetici Giris
+# @name managerLogin
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "yonetici@demo.com",
+  "password": "Yonetici123!"
+}
+
+###
+@managerToken = {{managerLogin.response.body.token}}
+
+### 10. Yonetici Onay Bekleyenleri Listele ve Ara
+GET {{baseUrl}}/api/submissions?status=PendingApproval&search=Mimari
+Authorization: Bearer {{managerToken}}
+
+### 11. Yonetici Onayla (Beklenen: 200 -> Approved)
+POST {{baseUrl}}/api/submissions/{{submissionId}}/approve
+Authorization: Bearer {{managerToken}}
+Content-Type: application/json
+
+{
+  "comment": "Ekip hedefleriyle uyumlu, onaylandı."
+}
+
+### 12. Onaylanmis Talebi Tekrar Reddetme Denemesi (Beklenen: 409)
+POST {{baseUrl}}/api/submissions/{{submissionId}}/reject
+Authorization: Bearer {{managerToken}}
+Content-Type: application/json
+
+{
+  "comment": "Sonradan iptal denemesi"
+}
+
+### 13. Calisan Guncel Durumu ve Islem Gecmisini Goruntuler (Beklenen: 200)
+GET {{baseUrl}}/api/submissions/{{submissionId}}
+Authorization: Bearer {{employeeToken}}
